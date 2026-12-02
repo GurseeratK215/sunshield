@@ -49,17 +49,18 @@ function addNotificationToRecord(title, message) {
 
 // Fetches weather data based on location (latitude & longitude or city name)
 async function fetchWeatherData(location) {
-    const apiKey = 'YOUR_WEATHERAPI_KEY';
+    // The API key lives on the server (server.js); the browser only calls our own endpoint.
     let url;
 
     if (location.latitude && location.longitude) {
-        url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location.latitude},${location.longitude}`;
+        url = `/api/weather?q=${location.latitude},${location.longitude}`;
     } else {
         const city = encodeURIComponent(location.city);
-        url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}`;
+        url = `/api/weather?q=${city}`;
     }
 
     const response = await fetch(url);
+    if (!response.ok) throw new Error(`Weather lookup failed (${response.status})`);
     const data = await response.json();
 
     return data;
